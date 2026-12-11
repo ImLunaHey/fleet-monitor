@@ -62,11 +62,14 @@ services.fleet-monitor = {
 
 By default HTTP binds to `127.0.0.1:8099` and permits only loopback clients.
 Dashboard mode includes the local machine automatically. The featured host
-fills the right column; other live hosts use the grid on the left. Offline
-hosts collapse into a footer. The intended wall-display layout fits four main
-hosts plus one featured host at 3440×1440; more hosts are best placed in
-`compactHosts`. The lower-height style also fits 1080p displays, with smaller
-text. No page switching is required.
+fills the right column in the wall layout. Previously seen machines keep
+their cards when offline. Hosts in `alertHosts` also get a card before their
+first sample. Other never-seen offline hosts appear in the optional footer.
+
+For a passive display with four main hosts and one featured host, the layout
+test fits all five cards at 2560×1440 and 3440×1440. Use `compactHosts` for
+additional machines. At 1920×1080 the responsive layout requires scrolling
+for the same five hosts. Touchscreens also use the responsive layout.
 
 `kiosk.softwareRendering` defaults to true to preserve GPU memory.
 `kiosk.environment.WLR_DRM_DEVICES` can select a specific display GPU.
@@ -87,7 +90,8 @@ on a Mac; automatic fullscreen kiosk setup is NixOS-only.
 
 - CPU load/temperature, memory used/total, disk space/read/write/IOPS, uptime,
   and receive/transmit graphs. Graph axes show the last two minutes and their
-  actual percentage/throughput scale; no history is persisted across refreshes.
+  actual percentage/throughput scale. The browser keeps up to two minutes of
+  numeric graph samples across refreshes when local storage is available.
 - NVIDIA: utilization, dedicated VRAM, temperature, clocks and power through
   `nvidia-smi`. Set `environment.NVIDIA_SMI` to its absolute path on NixOS.
 - AMD: sysfs load, reserved UMA, temperature and clocks when `amdGpuName` is
