@@ -27,3 +27,13 @@ unknown and stale telemetry, rather than snapshotting component internals.
 Preserve the established layout and spacing when changing components;
 keep missing readings distinct from real zero values. Never add host addresses,
 credentials, or private machine configuration to this repository.
+
+For collector changes, run the following in `collector` on a supported host
+with a C compiler. The race detector needs cgo, so run it separately from
+the checks for the static build.
+
+```sh
+CGO_ENABLED=0 go test ./...
+CGO_ENABLED=0 go vet ./...
+CGO_ENABLED=1 go test -race ./...
+```
