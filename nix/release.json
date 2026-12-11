@@ -1,10 +1,10 @@
 {
-  "version": "v0.5.0",
+  "version": "v0.5.1",
   "assets": {
-    "fleet-monitor-dashboard.html": "sha256-nuK+pgFaw8H2Hng1wxJN7qhD3qNX0g3tf8PTirG7KL0=",
-    "fleet-monitor-x86_64-linux": "sha256-Lp3gBYzUBhmZybptRvMK+P/NfjMiVkKWoXaOE2PnOt8=",
-    "fleet-monitor-aarch64-linux": "sha256-ZXfRo/FrzPKh/H8JvswvbfegiXtCXFbbjFjij/j2ml8=",
-    "fleet-monitor-x86_64-darwin": "sha256-BcXGRGnZrYyRc9A/6mi4UvJYB1PqGWeOO9mTYoDQFa0=",
-    "fleet-monitor-aarch64-darwin": "sha256-ZS/5TzDCiYSGKApg3Y05ycA0ooC9+hX2B9uaQ9KHE0I="
+    "fleet-monitor-dashboard.html": "sha256-BhnY6l3+sIWHaSjSV1rtmziBWgfETc9wrhD5oHSAXWE=",
+    "fleet-monitor-x86_64-linux": "sha256-kiaRsj4n8mDrL1qF9EqsDN4HTo1lJC/nQ6fq7Bz89GU=",
+    "fleet-monitor-aarch64-linux": "sha256-ZpqTmvKdmqZdldAt+zHT1ALtHVYNB4ZoBZ0n5l99jQc=",
+    "fleet-monitor-x86_64-darwin": "sha256-Uf7fh8JZGmrffZz+zWGQUA5sLlU3jFGeMsPluU9F0K8=",
+    "fleet-monitor-aarch64-darwin": "sha256-lmJ9uASTCYTiRQdY9mTOjXpJW+7ea6q5NLNSeeJ9ivQ="
   }
 }
