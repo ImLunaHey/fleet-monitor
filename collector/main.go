@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"maps"
 	"math"
 	"net"
 	"net/http"
@@ -74,6 +75,18 @@ func val(m M, k string) float64 {
 func fresh(m M) bool {
 	return m != nil && val(m, "timestamp") > 0 && math.Abs(float64(time.Now().Unix())-val(m, "timestamp")) < 12
 }
+func validPeer(data M) bool {
+	if !fresh(data) {
+		return false
+	}
+	// Every live card needs these sections, including on older agents.
+	for _, section := range []string{"cpu", "memory", "disk", "network"} {
+		if _, ok := data[section].(M); !ok {
+			return false
+		}
+	}
+	return true
+}
 func pollPeer(name, url string) {
 	for {
 		var data M
@@ -83,7 +96,7 @@ func pollPeer(name, url string) {
 			if e == nil {
 				if r.StatusCode == 200 {
 					e = json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&data)
-					online = e == nil && fresh(data)
+					online = e == nil && validPeer(data)
 				}
 				r.Body.Close()
 			}
@@ -175,6 +188,18 @@ func sensorLines() M {
 	}
 	return m
 }
+func pollService(ctx context.Context, label, url string, publish func(string, bool)) {
+	ticker := time.NewTicker(10 * time.Second)
+	defer ticker.Stop()
+	for {
+		publish(label, healthy(url))
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+		}
+	}
+}
 func healthy(url string) bool {
 	r, e := client.Get(url)
 	if e != nil {
@@ -261,7 +286,13 @@ func sample() {
 	services := M{}
 	checks := map[string]string{}
 	_ = json.Unmarshal([]byte(env("METRICS_HEALTH_CHECKS", "{}")), &checks)
-	iteration := 0
+	for label, url := range checks {
+		go pollService(context.Background(), label, url, func(name string, ok bool) {
+			mu.Lock()
+			services[name] = ok
+			mu.Unlock()
+		})
+	}
 	for {
 		start := time.Now()
 		cores, e := cpu.Percent(0, true)
@@ -321,12 +352,6 @@ func sample() {
 			swapUsed = swap.Used
 			swapTotal = swap.Total
 		}
-		if iteration%5 == 0 {
-			services = M{}
-			for label, url := range checks {
-				services[label] = healthy(url)
-			}
-		}
 		cpuTemp := temperatures()
 		gpuData := gpu()
 		if runtime.GOOS == "darwin" {
@@ -336,8 +361,9 @@ func sample() {
 				gpuData["temperature"] = gpuTemp
 			}
 		}
-		data := M{"battery": battery(), "timestamp": float64(time.Now().UnixMilli()) / 1000, "host": name, "os": runtime.GOOS, "cpu_name": model, "physical_cores": physical, "interface": iface, "sensors": sensorLines(), "uptime": up, "cpu": M{"usage": total / float64(len(cores)), "cores": cores, "temperature": cpuTemp, "frequency": clock, "load": loads}, "gpu": gpuData, "memory": M{"used": memory.Total - memory.Available, "total": memory.Total, "available": memory.Available, "percent": 100 * float64(memory.Total-memory.Available) / float64(memory.Total), "cached": memory.Cached, "buffers": memory.Buffers, "swap_used": swapUsed, "swap_total": swapTotal}, "disk": M{"used": usage.Used, "total": usage.Total, "free": usage.Free, "percent": usage.UsedPercent, "device": device, "read": read, "write": write, "iops": iops}, "network": M{"download": rate(currentNet.BytesRecv, prevNet.BytesRecv, elapsed), "upload": rate(currentNet.BytesSent, prevNet.BytesSent, elapsed), "received": currentNet.BytesRecv, "sent": currentNet.BytesSent, "address": address, "speed": speed, "connected": address != "Unavailable"}, "services": services}
+		data := M{"battery": battery(), "timestamp": float64(time.Now().UnixMilli()) / 1000, "host": name, "os": runtime.GOOS, "cpu_name": model, "physical_cores": physical, "interface": iface, "sensors": sensorLines(), "uptime": up, "cpu": M{"usage": total / float64(len(cores)), "cores": cores, "temperature": cpuTemp, "frequency": clock, "load": loads}, "gpu": gpuData, "memory": M{"used": memory.Total - memory.Available, "total": memory.Total, "available": memory.Available, "percent": 100 * float64(memory.Total-memory.Available) / float64(memory.Total), "cached": memory.Cached, "buffers": memory.Buffers, "swap_used": swapUsed, "swap_total": swapTotal}, "disk": M{"used": usage.Used, "total": usage.Total, "free": usage.Free, "percent": usage.UsedPercent, "device": device, "read": read, "write": write, "iops": iops}, "network": M{"download": rate(currentNet.BytesRecv, prevNet.BytesRecv, elapsed), "upload": rate(currentNet.BytesSent, prevNet.BytesSent, elapsed), "received": currentNet.BytesRecv, "sent": currentNet.BytesSent, "address": address, "speed": speed, "connected": address != "Unavailable"}}
 		mu.Lock()
+		data["services"] = maps.Clone(services)
 		data["hardware_model"] = machineModel
 		data["llm"] = llmSnapshot
 		data["zfs"] = zfsSnapshot
@@ -350,7 +376,6 @@ func sample() {
 		prevNet = currentNet
 		prevDisk = currentDisk
 		hadDisk = hasDisk
-		iteration++
 		if delay := 2*time.Second - time.Since(start); delay > 0 {
 			time.Sleep(delay)
 		}
@@ -459,15 +484,20 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	handler := dashboardHandler(page, dashboardConfig)
+	server := &http.Server{Addr: net.JoinHostPort(env("METRICS_BIND", "127.0.0.1"), env("METRICS_PORT", "8099")), Handler: restrictClients(allowed, handler), ReadHeaderTimeout: 3 * time.Second, WriteTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second}
+	log.Fatal(server.ListenAndServe())
+}
+
+func dashboardHandler(page []byte, dashboardConfig M) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" {
 			http.Error(w, "Method not allowed", 405)
 			return
 		}
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		mu.RLock()
-		defer mu.RUnlock()
+		// Published snapshots are immutable. Only hold the lock to copy references.
 		var data any
 		switch {
 		case r.URL.Path == "/" && len(page) > 0:
@@ -477,11 +507,16 @@ func main() {
 		case r.URL.Path == "/api/config" && len(page) > 0:
 			data = dashboardConfig
 		case r.URL.Path == "/api/network" && len(page) > 0:
+			mu.RLock()
 			data = networkData
+			mu.RUnlock()
 		case r.URL.Path == "/api/metrics":
+			mu.RLock()
 			data = snapshot
+			mu.RUnlock()
 		case r.URL.Path == "/api/fleet" && len(page) > 0:
 			name := localName()
+			mu.RLock()
 			fleet := M{name: M{"online": fresh(snapshot), "metrics": snapshot}}
 			for n := range peerURLs {
 				p, ok := peers[n]
@@ -490,6 +525,7 @@ func main() {
 				}
 				fleet[n] = p
 			}
+			mu.RUnlock()
 			data = fleet
 		case strings.HasPrefix(r.URL.Path, "/api/peers/"):
 			name := strings.TrimPrefix(r.URL.Path, "/api/peers/")
@@ -497,7 +533,9 @@ func main() {
 				http.NotFound(w, r)
 				return
 			}
+			mu.RLock()
 			p := peers[name]
+			mu.RUnlock()
 			if p["online"] != true {
 				http.Error(w, "Peer unavailable", 503)
 				return
@@ -512,6 +550,4 @@ func main() {
 			log.Print(e)
 		}
 	})
-	server := &http.Server{Addr: net.JoinHostPort(env("METRICS_BIND", "127.0.0.1"), env("METRICS_PORT", "8099")), Handler: restrictClients(allowed, handler), ReadHeaderTimeout: 3 * time.Second, WriteTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second}
-	log.Fatal(server.ListenAndServe())
 }
