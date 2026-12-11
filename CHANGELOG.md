@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.1](https://github.com/ImLunaHey/fleet-monitor/compare/v0.5.0...v0.5.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **collector:** isolate service checks and release locks before HTTP writes ([#7](https://github.com/ImLunaHey/fleet-monitor/issues/7)) ([bf7317c](https://github.com/ImLunaHey/fleet-monitor/commit/bf7317cbd3afad35dcb0e5ed3a549e97fe312deb))
+* **dashboard:** retry startup configuration and skip duplicate history writes ([#8](https://github.com/ImLunaHey/fleet-monitor/issues/8)) ([0c44d86](https://github.com/ImLunaHey/fleet-monitor/commit/0c44d86e0e5d9ffbaa01ae3bf7fa89440af4bc7a))
+
 ## [0.5.0](https://github.com/ImLunaHey/fleet-monitor/compare/v0.4.0...v0.5.0) (2026-11-25)
 
 
