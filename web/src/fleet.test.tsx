@@ -199,3 +199,47 @@ it("polls UniFi only when enabled and exposes request failures", async () => {
   unmount();
   client.clear();
 });
+it("recovers configuration without focus and stops retrying after success", async () => {
+  vi.useFakeTimers();
+  const client = new QueryClient();
+  let attempts = 0;
+  vi.stubGlobal("fetch", async (path: string) => {
+    if (path !== "/api/config") return Response.json({});
+    attempts++;
+    if (attempts < 3) return new Response(null, { status: 503 });
+    return Response.json({ title: "Recovered" });
+  });
+  const { result, unmount } = renderHook(useFleet, { wrapper: wrapperFor(client) });
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(15000);
+  });
+  expect(result.current.config.title).toBe("Recovered");
+  expect(attempts).toBe(3);
+  unmount();
+  client.clear();
+});
+
+it("leaves storage untouched for repeated samples and preserves WAN history", async () => {
+  const client = new QueryClient();
+  const timestamp = Date.now() / 1000;
+  const key = "fleet-monitor.history.v1";
+  localStorage.setItem(key, JSON.stringify({ "wan:gateway": [{ t: timestamp, rx: 100 }] }));
+  const write = vi.spyOn(Storage.prototype, "setItem");
+  const read = vi.spyOn(Storage.prototype, "getItem");
+  vi.stubGlobal("fetch", async (path: string) =>
+    Response.json(
+      path === "/api/fleet" ? { host: { online: true, metrics: { ...metrics(), timestamp } } } : {},
+    ),
+  );
+  const { result, unmount } = renderHook(useFleet, { wrapper: wrapperFor(client) });
+  await waitFor(() => expect(result.current.histories.host).toHaveLength(1));
+  await act(async () => {
+    await client.refetchQueries({ queryKey: ["fleet"] });
+  });
+  expect(write).toHaveBeenCalledTimes(1);
+  expect(read).toHaveBeenCalledTimes(1);
+  expect(JSON.parse(localStorage.getItem(key)!)["wan:gateway"][0].rx).toBe(100);
+  unmount();
+  client.clear();
+  localStorage.clear();
+});

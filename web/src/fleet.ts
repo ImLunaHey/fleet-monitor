@@ -49,8 +49,13 @@ export function useFleet() {
     queryFn: async ({ signal }) => {
       const hosts = await fetchJSON<Fleet>("/api/fleet", signal);
       const previous = client.getQueryData<{ hosts: Fleet; histories: Histories }>(["fleet"]);
-      const histories = appendHistory(previous?.histories ?? loadHistories(), hosts);
-      saveHistories({ ...loadHistories(), ...histories });
+      const cached = previous?.histories ?? loadHistories();
+      const histories = appendHistory(cached, hosts);
+      // Unchanged hosts retain their array references. Avoid synchronous storage
+      // work when the agent has not produced another sample.
+      if (Object.keys(histories).some((key) => histories[key] !== cached[key])) {
+        saveHistories({ ...(previous ? loadHistories() : cached), ...histories });
+      }
       return { hosts: retainMetrics(previous?.hosts ?? {}, hosts), histories };
     },
     refetchInterval: 2000,
@@ -62,7 +67,8 @@ export function useFleet() {
     queryKey: ["config"],
     queryFn: ({ signal }) => fetchJSON<FleetConfig>("/api/config", signal),
     staleTime: Infinity,
-    retry: false,
+    // A kiosk may never regain focus. Retry startup failures with Query’s capped backoff.
+    retry: true,
   });
   const network = useQuery({
     queryKey: ["network"],
