@@ -91,6 +91,7 @@ export interface ProcessSnapshot {
   arc?: { size: number; limit: number } | null;
 }
 export interface Metrics {
+  sensors?: Record<string, string> | null;
   processes?: ProcessSnapshot | null;
   hardware_model?: string;
   llm?: {

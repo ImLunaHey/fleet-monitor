@@ -45,7 +45,16 @@ let inherit (lib) mkEnableOption mkOption types; in {
     intelGPU = mkEnableOption "Intel i915 performance counters (CAP_PERFMON on Linux)";
     amdGpuName = mkOption { type = types.nullOr types.str; default = null; description = "Enable AMD sysfs telemetry and override its display name."; };
     zfsPool = mkOption { type = types.nullOr types.str; default = null; description = "Optional ZFS pool to monitor."; };
-    sensorFile = mkOption { type = types.nullOr types.path; default = null; description = "Optional text file with temp_DEVICE: CELSIUS readings from a trusted SMART collector."; };
+    sensorFile = mkOption {
+      type = types.nullOr types.path;
+      default = null;
+      description = ''
+        Optional file written by a trusted local sensor reader. Use one reading
+        per line, such as `fan2: 2450` for fan speed in RPM or `temp_sda: 32`
+        for drive temperature in degrees Celsius. The agent ignores files
+        modified more than 120 seconds ago.
+      '';
+    };
     environment = mkOption { type = types.attrsOf types.str; default = { }; description = "Additional collector environment variables."; };
   };
 }

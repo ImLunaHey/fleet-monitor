@@ -1586,3 +1586,86 @@ header:has(.dashboard-access) {
     gap: 12px;
   }
 }
+
+.machine:has(.fan-speeds) {
+  container-type: inline-size;
+}
+.head:has(.fan-speeds) {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, max-content) auto;
+  align-items: center;
+  gap: 0 10px;
+}
+.head:has(.fan-speeds) > div:first-child {
+  display: contents;
+}
+.head:has(.fan-speeds) h2 {
+  line-height: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.head:has(.fan-speeds) .subtitle {
+  grid-area: 2 / 1 / 3 / -1;
+}
+.head:has(.fan-speeds) .online {
+  padding-block: 4px;
+}
+.fan-speeds {
+  --fan-gap: 8px;
+  display: flex;
+  align-items: center;
+  gap: var(--fan-gap);
+  border-radius: 30px;
+  padding: 5px 12px;
+  background: #ffffff0a;
+  font-size: 15px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.fan-speeds svg {
+  color: var(--blue);
+  flex: none;
+}
+.fan-speeds ul {
+  display: flex;
+  gap: 4px calc(2 * var(--fan-gap) + 4px);
+  overflow: clip;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+}
+.fan-speeds li {
+  position: relative;
+}
+/* Keep separators in the gap so they disappear at the start of each row. */
+.fan-speeds li::before {
+  content: "·";
+  position: absolute;
+  right: calc(100% + var(--fan-gap));
+  color: var(--muted);
+}
+@container (max-width: 680px) {
+  .head:has(.fan-speeds) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 6px;
+  }
+  .head:has(.fan-speeds) > div:first-child {
+    display: block;
+    grid-column: 1 / -1;
+  }
+  .head:has(.fan-speeds) .online {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+  .fan-speeds {
+    justify-self: start;
+    --fan-gap: clamp(2px, 10vw - 30px, 8px);
+    font-size: clamp(12px, 5vw - 4px, 15px);
+    padding-inline: clamp(6px, 2vw, 12px);
+  }
+  .fan-speeds svg {
+    width: 16px;
+  }
+}
