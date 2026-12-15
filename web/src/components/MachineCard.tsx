@@ -84,9 +84,11 @@ export function MachineCard({
             </svg>
             <ul aria-label="Fan speeds">
               {fans.map(([key, rpm]) => {
-                const label = `Fan ${key.slice(3)}: ${rpm} RPM`;
+                const name = d.sensors?.[`${key}_label`]?.trim();
+                const label = `Fan ${key.slice(3)}${name ? ` (${name})` : ""}: ${rpm} RPM`;
                 return (
                   <li key={key} aria-label={label} title={label}>
+                    {name && <span>{name} </span>}
                     {rpm}
                   </li>
                 );
