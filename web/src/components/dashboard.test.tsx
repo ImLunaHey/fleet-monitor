@@ -50,6 +50,34 @@ describe("fleet display", () => {
     expect(screen.getByText("1.0 KiB/s · 2.0 KiB/s")).toBeInTheDocument();
     expect(screen.getByLabelText("Battery")).toHaveTextContent("80% · Plugged in · not charging");
   });
+  it("lists RPM in channel order and drops the list when readings go stale", () => {
+    const card = (sensors: Record<string, string>) => (
+      <Dashboard
+        now={now}
+        config={{ featuredHost: "nas" }}
+        fleet={{ nas: { online: true, metrics: { ...metrics(), sensors } } }}
+      />
+    );
+    const { rerender } = render(
+      card({
+        fan10: "0",
+        fan2: "2450",
+        fan3: "",
+        fan4: "-1",
+        fan5: "unknown",
+        fan2_min: "99",
+        temp_sda: "30",
+      }),
+    );
+    const list = screen.getByRole("list", { name: "Fan speeds" });
+    expect(
+      within(list)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Fan 2 2450 RPM", "Fan 10 0 RPM"]);
+    rerender(card({ status: "Sensor readings unavailable or stale" }));
+    expect(screen.queryByLabelText("Fan speeds")).not.toBeInTheDocument();
+  });
   it("uses the featured column without moving the other cards", () => {
     const fleet = Object.fromEntries(
       ["a", "b", "c", "d", "nas"].map((name) => [name, { online: true, metrics: metrics() }]),

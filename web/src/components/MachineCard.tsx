@@ -32,6 +32,11 @@ export function MachineCard({
   const services = Object.entries(d.services || {})
     .map(([label, healthy]) => `${label} ${healthy ? "online" : "unavailable"}`)
     .join(" · ");
+  const fans = Object.entries(d.sensors ?? {})
+    .filter(
+      ([key, rpm]) => /^fan[1-9]\d*$/.test(key) && typeof rpm === "string" && /^\d+$/.test(rpm),
+    )
+    .sort(([a], [b]) => Number(a.slice(3)) - Number(b.slice(3)));
   const details = (
     <div className="details">
       <StatRow label="Disk space" tone={pressure}>
@@ -108,16 +113,27 @@ export function MachineCard({
       ) : (
         details
       )}
-      <div className="health-line" data-id="services">
-        {d.llm ? (
-          <LlmStatus llm={d.llm} now={now} services={services} />
-        ) : d.battery ? (
-          <BatteryStatus battery={d.battery} />
-        ) : featured ? (
-          ""
-        ) : (
-          services || "Live hardware telemetry"
+      <div className="machine-status">
+        {fans.length > 0 && (
+          <ul aria-label="Fan speeds" className="fan-speeds">
+            {fans.map(([key, rpm]) => (
+              <li key={key}>
+                Fan {key.slice(3)} <strong>{rpm}</strong> RPM
+              </li>
+            ))}
+          </ul>
         )}
+        <div className="health-line" data-id="services">
+          {d.llm ? (
+            <LlmStatus llm={d.llm} now={now} services={services} />
+          ) : d.battery ? (
+            <BatteryStatus battery={d.battery} />
+          ) : featured ? (
+            ""
+          ) : (
+            services || "Live hardware telemetry"
+          )}
+        </div>
       </div>
       <div className="footer">
         <span>

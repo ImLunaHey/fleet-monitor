@@ -100,7 +100,7 @@ h3 {
   background: var(--panel);
   border: 1px solid #ffffff08;
   display: grid;
-  grid-template-rows: 48px 82px minmax(100px, 1fr) 68px 78px 22px 22px;
+  grid-template-rows: 48px 82px minmax(100px, 1fr) 68px 78px var(--status-height, 22px) 22px;
   gap: 10px;
   min-height: 0;
   min-width: 0;
@@ -333,8 +333,28 @@ h3 {
 .health-line[data-id="gpu-stats"] {
   grid-row: 4;
 }
-.health-line[data-id="services"] {
+.machine-status {
   grid-row: 6;
+  min-width: 0;
+}
+.machine:has(.fan-speeds) {
+  --status-height: max-content;
+}
+.fan-speeds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.fan-speeds strong {
+  color: var(--text);
+  margin-left: 4px;
 }
 .details,
 .compact-zfs {
@@ -384,7 +404,7 @@ h3 {
   padding-top: 4px;
 }
 .featured-host .machine {
-  grid-template-rows: 48px 82px 190px 68px minmax(0, 1fr) 22px 22px;
+  grid-template-rows: 48px 82px 190px 68px minmax(0, 1fr) var(--status-height, 22px) 22px;
 }
 .featured-host .details {
   display: none;
@@ -491,10 +511,10 @@ h3 {
   .machine {
     padding: 12px;
     gap: 6px;
-    grid-template-rows: 40px 68px minmax(80px, 1fr) 56px 64px 18px 18px;
+    grid-template-rows: 40px 68px minmax(80px, 1fr) 56px 64px var(--status-height, 18px) 18px;
   }
   .featured-host .machine {
-    grid-template-rows: 40px 68px 160px 56px minmax(0, 1fr) 18px 18px;
+    grid-template-rows: 40px 68px 160px 56px minmax(0, 1fr) var(--status-height, 18px) 18px;
   }
   .wall,
   .machines {
@@ -711,7 +731,7 @@ main.network-layout {
   display: none;
 }
 .network-layout .featured-host .machine {
-  grid-template-rows: 48px 82px 160px 58px minmax(0, 1fr) 0 22px;
+  grid-template-rows: 48px 82px 160px 58px minmax(0, 1fr) var(--status-height, 0) 22px;
   row-gap: 8px;
 }
 .network-layout .featured-host .health-line[data-id="services"] {
@@ -1385,6 +1405,10 @@ header:has(.dashboard-access) {
 }
 /* A passive kiosk may have no pointer at all. */
 @media (min-width: 2401px) and (min-height: 801px) and (not (pointer: coarse)) {
+  .machine:has(.fan-speeds) .compact-zfs {
+    gap: 4px;
+    padding-block: 10px;
+  }
   .compact-zfs .zfs-table td {
     padding: 4px;
   }
@@ -1476,7 +1500,7 @@ header:has(.dashboard-access) {
 }
 
 .machine.with-processes {
-  grid-template-rows: 50px 68px minmax(140px, 1fr) 50px 112px 22px 22px;
+  grid-template-rows: 50px 68px minmax(140px, 1fr) 50px 112px var(--status-height, 22px) 22px;
   gap: 8px;
   padding: 16px;
 }
@@ -1549,7 +1573,7 @@ header:has(.dashboard-access) {
 }
 .featured-host .machine.with-processes,
 .network-layout .featured-host .machine.with-processes {
-  grid-template-rows: 50px 68px 140px 112px minmax(0, 1fr) 0 22px;
+  grid-template-rows: 50px 68px 140px 112px minmax(0, 1fr) var(--status-height, 0) 22px;
 }
 @media (max-width: 2400px), (pointer: coarse), (max-height: 800px) {
   .machine.with-processes,
