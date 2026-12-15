@@ -37,7 +37,7 @@ try {
     const readings=[...head.querySelectorAll('.fan-speeds li')];
     return {name:title.textContent,fullTitle:title.clientWidth>0&&title.scrollWidth<=title.clientWidth,readings:readings.filter(el=>el.offsetHeight>0).length};
    });
-   return {fanCards,fans:fans.length,fanRows:new Set(fans.map(el=>el.offsetTop)).size,width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,panels:document.querySelectorAll('.processes-panel').length,collisions,zfs:[...document.querySelectorAll('.compact-zfs')].map(el=>({visible:el.clientHeight,content:el.scrollHeight})),tables:[...document.querySelectorAll('.table-scroll')].map(el=>({visible:el.clientWidth,content:el.scrollWidth}))};
+   return {fanCards,fans:fans.map(el=>el.textContent.trim()),fanRows:new Set(fans.map(el=>el.offsetTop)).size,width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,panels:document.querySelectorAll('.processes-panel').length,collisions,zfs:[...document.querySelectorAll('.compact-zfs')].map(el=>({visible:el.clientHeight,content:el.scrollHeight})),tables:[...document.querySelectorAll('.table-scroll')].map(el=>({visible:el.clientWidth,content:el.scrollWidth}))};
   })()`,returnByValue:true},sessionId)).result.value;
   console.log(`${width}×${height}`,JSON.stringify(report));
   if(process.env.LAYOUT_SCREENSHOTS){fs.mkdirSync(process.env.LAYOUT_SCREENSHOTS,{recursive:true});const {data}=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},sessionId);fs.writeFileSync(path.join(process.env.LAYOUT_SCREENSHOTS,`${width}.png`),Buffer.from(data,'base64'))}
@@ -45,7 +45,7 @@ try {
    {name:'desktop',fullTitle:true,readings:8},
    {name:'linux',fullTitle:true,readings:6},
   ],'six and eight fans leave machine names visible');
-  assert.equal(report.fans,4,'all featured fan readings visible');assert.equal(report.fanRows,1,'fan speeds fit on one line');assert.equal(report.panels,5,'all process panels rendered');assert.ok(report.width<=width,'horizontal page overflow');assert.deepEqual(report.collisions,[],'overlapping contents');
+  assert.deepEqual(report.fans,['CPU 2450','Base 1620','HDD 1100'],'featured fan labels and speeds visible');assert.equal(report.fanRows,1,'fan speeds fit on one line');assert.equal(report.panels,5,'all process panels rendered');assert.ok(report.width<=width,'horizontal page overflow');assert.deepEqual(report.collisions,[],'overlapping contents');
   if(width>=2560){assert.ok(report.height<=height,'kiosk requires vertical scrolling');for(const z of report.zfs)assert.ok(z.content<=z.visible,'kiosk ZFS content requires scrolling');for(const t of report.tables)assert.ok(t.content<=t.visible,'kiosk table requires horizontal scrolling')}
  }
  await send('Browser.close');

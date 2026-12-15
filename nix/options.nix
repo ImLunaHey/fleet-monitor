@@ -51,7 +51,8 @@ let inherit (lib) mkEnableOption mkOption types; in {
       description = ''
         Optional file written by a trusted local sensor reader. Use one reading
         per line, such as `fan2: 2450` for fan speed in RPM or `temp_sda: 32`
-        for drive temperature in degrees Celsius. The agent ignores files
+        for drive temperature in degrees Celsius. Add `fan2_label: CPU` to
+        show a short name beside that speed. The agent ignores files
         modified more than 120 seconds ago.
       '';
     };

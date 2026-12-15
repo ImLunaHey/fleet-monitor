@@ -140,13 +140,17 @@ can appear on its own.
 
 ```text
 fan2: 2450
+fan2_label: CPU
 fan3: 0
+fan3_label: Base
 temp_sda: 32
 ```
 
 Use positive fan channel numbers and whole, nonnegative RPM values. The
-dashboard shows speeds in channel order beside Online. Hover over a number
-for its channel and RPM. Zero readings stay visible. Missing or invalid
+dashboard shows speeds in channel order beside Online. Add an optional
+`fanN_label` line for a short name visible alongside the speed on a kiosk.
+Channels without labels show just the number. Hover over a reading for its
+channel and RPM. Zero readings stay visible. Missing or invalid
 channels are omitted. A trusted SMART reader can supply drive temperatures
 in degrees Celsius without giving the agent unrestricted disk access.
 

@@ -80,6 +80,23 @@ describe("fleet display", () => {
       "Fan 2: 2450 RPM",
     );
     expect(within(list).getByRole("listitem", { name: "Fan 10: 0 RPM" })).toHaveTextContent("0");
+    rerender(
+      card({
+        fan2: "2450",
+        fan2_label: "CPU",
+        fan3: "0",
+        fan3_label: "Base",
+        fan4_label: "Unused",
+        fan5: "1100",
+        fan5_label: "HDD",
+      }),
+    );
+    expect(
+      within(list)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual(["CPU 2450", "Base 0", "HDD 1100"]);
+    expect(within(list).getByRole("listitem", { name: "Fan 3 (Base): 0 RPM" })).toBeVisible();
     rerender(card({ status: "Sensor readings unavailable or stale" }));
     expect(screen.queryByLabelText("Fan speeds")).not.toBeInTheDocument();
   });

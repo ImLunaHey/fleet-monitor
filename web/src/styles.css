@@ -1638,6 +1638,17 @@ header:has(.dashboard-access) {
 }
 .fan-speeds li {
   position: relative;
+  white-space: nowrap;
+}
+.fan-speeds li span {
+  display: inline-block;
+  max-width: 7em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  margin-right: 4px;
+  color: #bbb;
+  font-size: 0.9em;
 }
 /* Keep separators in the gap so they disappear at the start of each row. */
 .fan-speeds li::before {
@@ -1667,5 +1678,15 @@ header:has(.dashboard-access) {
   }
   .fan-speeds svg {
     width: 16px;
+  }
+}
+@container (max-width: 370px) {
+  .fan-speeds li:has(span) {
+    text-align: center;
+    line-height: 1.2;
+  }
+  .fan-speeds li span {
+    display: block;
+    margin-right: 0;
   }
 }
