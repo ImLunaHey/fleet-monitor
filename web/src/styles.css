@@ -1587,9 +1587,12 @@ header:has(.dashboard-access) {
   }
 }
 
+.machine:has(.fan-speeds) {
+  container-type: inline-size;
+}
 .head:has(.fan-speeds) {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, max-content) auto;
   align-items: center;
   gap: 0 10px;
 }
@@ -1608,13 +1611,11 @@ header:has(.dashboard-access) {
 .head:has(.fan-speeds) .online {
   padding-block: 4px;
 }
-.fan-speeds,
-.fan-speeds ul {
+.fan-speeds {
+  --fan-gap: 8px;
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-.fan-speeds {
+  gap: var(--fan-gap);
   border-radius: 30px;
   padding: 5px 12px;
   background: #ffffff0a;
@@ -1627,17 +1628,25 @@ header:has(.dashboard-access) {
   flex: none;
 }
 .fan-speeds ul {
+  display: flex;
+  gap: 4px calc(2 * var(--fan-gap) + 4px);
+  overflow: clip;
   list-style: none;
   margin: 0;
   padding: 0;
   flex-wrap: wrap;
 }
-.fan-speeds li + li::before {
+.fan-speeds li {
+  position: relative;
+}
+/* Keep separators in the gap so they disappear at the start of each row. */
+.fan-speeds li::before {
   content: "·";
-  margin-right: 8px;
+  position: absolute;
+  right: calc(100% + var(--fan-gap));
   color: var(--muted);
 }
-@media (max-width: 1100px) {
+@container (max-width: 680px) {
   .head:has(.fan-speeds) {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 10px 6px;
@@ -1658,12 +1667,5 @@ header:has(.dashboard-access) {
   }
   .fan-speeds svg {
     width: 16px;
-  }
-  .fan-speeds,
-  .fan-speeds ul {
-    gap: var(--fan-gap);
-  }
-  .fan-speeds li + li::before {
-    margin-right: var(--fan-gap);
   }
 }

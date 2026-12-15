@@ -21,7 +21,7 @@ try {
  const fixture=layoutFixture(Date.now()/1000);
  await send('Page.addScriptToEvaluateOnNewDocument',{source:`const fixture=${JSON.stringify(fixture)};window.fetch=async url=>new Response(JSON.stringify(fixture[url]),{status:200,headers:{'Content-Type':'application/json'}});`},sessionId);
  await send('Page.enable',{},sessionId);
- for(const [width,height,mobile] of [[320,640,true],[390,844,true],[768,1024,true],[1024,768,true],[1920,1080,false],[2560,1440,false],[3440,1440,false]]) {
+ for(const [width,height,mobile] of [[320,640,true],[390,844,true],[768,1024,true],[1024,768,true],[1101,900,false],[1280,960,false],[1920,1080,false],[2560,1440,false],[3440,1440,false]]) {
   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile},sessionId);
   await send('Page.navigate',{url:pathToFileURL(path.join(root,'web/dist/index.html')).href},sessionId);
   for(let i=0;i<100;i++){const v=await send('Runtime.evaluate',{expression:'document.querySelectorAll(".processes-panel").length===5',returnByValue:true},sessionId);if(v.result.value)break;await new Promise(r=>setTimeout(r,30));}
@@ -32,10 +32,19 @@ try {
     nodes.forEach((a,i)=>nodes.slice(i+1).forEach(b=>{const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();if(Math.min(x.right,y.right)-Math.max(x.left,y.left)>1&&Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)>1)collisions.push(parent.className+': '+a.className+' / '+b.className)}));
    }
    const fans=[...document.querySelectorAll('.featured-host .head .fan-speeds li')].filter(el=>el.offsetHeight>0);
-   return {fans:fans.length,fanRows:new Set(fans.map(el=>el.offsetTop)).size,width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,panels:document.querySelectorAll('.processes-panel').length,collisions,zfs:[...document.querySelectorAll('.compact-zfs')].map(el=>({visible:el.clientHeight,content:el.scrollHeight})),tables:[...document.querySelectorAll('.table-scroll')].map(el=>({visible:el.clientWidth,content:el.scrollWidth}))};
+   const fanCards=[...document.querySelectorAll('.machines .head:has(.fan-speeds)')].map(head=>{
+    const title=head.querySelector('h2');
+    const readings=[...head.querySelectorAll('.fan-speeds li')];
+    return {name:title.textContent,fullTitle:title.clientWidth>0&&title.scrollWidth<=title.clientWidth,readings:readings.filter(el=>el.offsetHeight>0).length};
+   });
+   return {fanCards,fans:fans.length,fanRows:new Set(fans.map(el=>el.offsetTop)).size,width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,panels:document.querySelectorAll('.processes-panel').length,collisions,zfs:[...document.querySelectorAll('.compact-zfs')].map(el=>({visible:el.clientHeight,content:el.scrollHeight})),tables:[...document.querySelectorAll('.table-scroll')].map(el=>({visible:el.clientWidth,content:el.scrollWidth}))};
   })()`,returnByValue:true},sessionId)).result.value;
   console.log(`${width}×${height}`,JSON.stringify(report));
   if(process.env.LAYOUT_SCREENSHOTS){fs.mkdirSync(process.env.LAYOUT_SCREENSHOTS,{recursive:true});const {data}=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},sessionId);fs.writeFileSync(path.join(process.env.LAYOUT_SCREENSHOTS,`${width}.png`),Buffer.from(data,'base64'))}
+  assert.deepEqual(report.fanCards,[
+   {name:'desktop',fullTitle:true,readings:8},
+   {name:'linux',fullTitle:true,readings:6},
+  ],'six and eight fans leave machine names visible');
   assert.equal(report.fans,4,'all featured fan readings visible');assert.equal(report.fanRows,1,'fan speeds fit on one line');assert.equal(report.panels,5,'all process panels rendered');assert.ok(report.width<=width,'horizontal page overflow');assert.deepEqual(report.collisions,[],'overlapping contents');
   if(width>=2560){assert.ok(report.height<=height,'kiosk requires vertical scrolling');for(const z of report.zfs)assert.ok(z.content<=z.visible,'kiosk ZFS content requires scrolling');for(const t of report.tables)assert.ok(t.content<=t.visible,'kiosk table requires horizontal scrolling')}
  }

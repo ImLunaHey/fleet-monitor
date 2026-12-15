@@ -41,6 +41,7 @@ services.fleet-monitor = {
   # intelGPU = true; # i915 counters + a separate read-only memory probe
   # amdGpuName = "Radeon integrated GPU";
   # zfsPool = "tank";
+  # sensorFile = "/run/fleet-monitor/sensors.txt"; # optional, written by a local sensor reader
 };
 ```
 
@@ -119,17 +120,35 @@ on a Mac; automatic fullscreen kiosk setup is NixOS-only.
   IOPS, busy time and read/write/checksum errors. Requires `zpool status -j`
   support. Missing members remain visible during replacement. Dataset totals
   include shared free space; raw pool space includes parity.
-- Optional drive temperatures come from `sensorFile`, a fresh text file with
-  `temp_sda: 32` lines written by a trusted SMART reader. The agent does not
-  receive unrestricted disk access. Non-SATA devices may lack port numbers.
-- The same `sensorFile` can include fan speeds in whole RPM, one per line
-  (for example, `fan2: 2450`). Cards show speeds in channel order beside
-  Online. Hover over a reading for the channel number and RPM. Zero readings
-  remain visible. Missing or invalid channels are omitted.
+- Optional drive temperatures and fan speeds come from a local sensor file.
+  Non-SATA devices may lack port numbers.
 
 One GPU is selected per host. Unsupported and stale readings are shown as
 unavailable, never invented as zero. Polling is independent per peer, with
 bounded timeouts; losing a remote host does not stop the local dashboard.
+
+### Fan speeds and drive temperatures
+
+Set `services.fleet-monitor.sensorFile` on the monitored machine to the path
+of a text file readable by the agent. For standalone agents, set
+`METRICS_SENSOR_FILE` to the same path. A trusted local sensor reader must
+write the file and refresh it regularly. The agent ignores files whose
+modification time is more than 120 seconds old.
+
+Use one reading per line with a space after the colon. Either kind of reading
+can appear on its own.
+
+```text
+fan2: 2450
+fan3: 0
+temp_sda: 32
+```
+
+Use positive fan channel numbers and whole, nonnegative RPM values. The
+dashboard shows speeds in channel order beside Online. Hover over a number
+for its channel and RPM. Zero readings stay visible. Missing or invalid
+channels are omitted. A trusted SMART reader can supply drive temperatures
+in degrees Celsius without giving the agent unrestricted disk access.
 
 ## Access model
 
