@@ -123,8 +123,9 @@ on a Mac; automatic fullscreen kiosk setup is NixOS-only.
   `temp_sda: 32` lines written by a trusted SMART reader. The agent does not
   receive unrestricted disk access. Non-SATA devices may lack port numbers.
 - The same `sensorFile` can include fan speeds in whole RPM, one per line
-  (for example, `fan2: 2450`). Cards show the reported channel numbers and
-  preserve zero readings. Missing or invalid channels are omitted.
+  (for example, `fan2: 2450`). Cards show speeds in channel order beside
+  Online. Hover over a reading for the channel number and RPM. Zero readings
+  remain visible. Missing or invalid channels are omitted.
 
 One GPU is selected per host. Unsupported and stale readings are shown as
 unavailable, never invented as zero. Polling is independent per peer, with

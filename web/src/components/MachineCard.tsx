@@ -70,6 +70,30 @@ export function MachineCard({
             {d.cpu_name}
           </div>
         </div>
+        {fans.length > 0 && (
+          <div className="fan-speeds">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" width="19" height="19">
+              <circle cx="12" cy="12" r="2.1" />
+              {[0, 90, 180, 270].map((angle) => (
+                <path
+                  key={angle}
+                  transform={`rotate(${angle} 12 12)`}
+                  d="M10 9.4C7.3 6 8.8 1.6 14.1 1.6c3.4 0 5.6 2.3 4.1 4.4-1 1.5-3.5 1.2-5.1 3a3.4 3.4 0 0 0-3.1.4Z"
+                />
+              ))}
+            </svg>
+            <ul aria-label="Fan speeds">
+              {fans.map(([key, rpm]) => {
+                const label = `Fan ${key.slice(3)}: ${rpm} RPM`;
+                return (
+                  <li key={key} aria-label={label} title={label}>
+                    {rpm}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
         <span className="pill online">● Online</span>
       </div>
       <div className="tiles">
@@ -113,27 +137,16 @@ export function MachineCard({
       ) : (
         details
       )}
-      <div className="machine-status">
-        {fans.length > 0 && (
-          <ul aria-label="Fan speeds" className="fan-speeds">
-            {fans.map(([key, rpm]) => (
-              <li key={key}>
-                Fan {key.slice(3)} <strong>{rpm}</strong> RPM
-              </li>
-            ))}
-          </ul>
+      <div className="health-line" data-id="services">
+        {d.llm ? (
+          <LlmStatus llm={d.llm} now={now} services={services} />
+        ) : d.battery ? (
+          <BatteryStatus battery={d.battery} />
+        ) : featured ? (
+          ""
+        ) : (
+          services || "Live hardware telemetry"
         )}
-        <div className="health-line" data-id="services">
-          {d.llm ? (
-            <LlmStatus llm={d.llm} now={now} services={services} />
-          ) : d.battery ? (
-            <BatteryStatus battery={d.battery} />
-          ) : featured ? (
-            ""
-          ) : (
-            services || "Live hardware telemetry"
-          )}
-        </div>
       </div>
       <div className="footer">
         <span>

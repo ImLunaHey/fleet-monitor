@@ -27,15 +27,16 @@ try {
   for(let i=0;i<100;i++){const v=await send('Runtime.evaluate',{expression:'document.querySelectorAll(".processes-panel").length===5',returnByValue:true},sessionId);if(v.result.value)break;await new Promise(r=>setTimeout(r,30));}
   const report=(await send('Runtime.evaluate',{expression:`(()=>{
    const collisions=[];
-   for(const parent of document.querySelectorAll('.machine,.machine-status,.fan-speeds,.tiles,.tile,.row,.footer,.x-axis,.y-axis,.legend,.compact-zfs,.process-columns,.process-list li,.process-memory-context,.process-details,.gpu-process-summary')) {
+   for(const parent of document.querySelectorAll('.machine,.head:has(.fan-speeds),.fan-speeds,.fan-speeds ul,.tiles,.tile,.row,.footer,.x-axis,.y-axis,.legend,.compact-zfs,.process-columns,.process-list li,.process-memory-context,.process-details,.gpu-process-summary')) {
     const nodes=[...parent.children].filter(el=>el.getBoundingClientRect().width&&el.getBoundingClientRect().height);
     nodes.forEach((a,i)=>nodes.slice(i+1).forEach(b=>{const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();if(Math.min(x.right,y.right)-Math.max(x.left,y.left)>1&&Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)>1)collisions.push(parent.className+': '+a.className+' / '+b.className)}));
    }
-   return {fans:[...document.querySelectorAll('.featured-host .fan-speeds li')].filter(el=>el.offsetHeight>0).length,width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,panels:document.querySelectorAll('.processes-panel').length,collisions,zfs:[...document.querySelectorAll('.compact-zfs')].map(el=>({visible:el.clientHeight,content:el.scrollHeight})),tables:[...document.querySelectorAll('.table-scroll')].map(el=>({visible:el.clientWidth,content:el.scrollWidth}))};
+   const fans=[...document.querySelectorAll('.featured-host .head .fan-speeds li')].filter(el=>el.offsetHeight>0);
+   return {fans:fans.length,fanRows:new Set(fans.map(el=>el.offsetTop)).size,width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,panels:document.querySelectorAll('.processes-panel').length,collisions,zfs:[...document.querySelectorAll('.compact-zfs')].map(el=>({visible:el.clientHeight,content:el.scrollHeight})),tables:[...document.querySelectorAll('.table-scroll')].map(el=>({visible:el.clientWidth,content:el.scrollWidth}))};
   })()`,returnByValue:true},sessionId)).result.value;
   console.log(`${width}×${height}`,JSON.stringify(report));
   if(process.env.LAYOUT_SCREENSHOTS){fs.mkdirSync(process.env.LAYOUT_SCREENSHOTS,{recursive:true});const {data}=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false},sessionId);fs.writeFileSync(path.join(process.env.LAYOUT_SCREENSHOTS,`${width}.png`),Buffer.from(data,'base64'))}
-  assert.equal(report.fans,4,'all featured fan readings visible');assert.equal(report.panels,5,'all process panels rendered');assert.ok(report.width<=width,'horizontal page overflow');assert.deepEqual(report.collisions,[],'overlapping contents');
+  assert.equal(report.fans,4,'all featured fan readings visible');assert.equal(report.fanRows,1,'fan speeds fit on one line');assert.equal(report.panels,5,'all process panels rendered');assert.ok(report.width<=width,'horizontal page overflow');assert.deepEqual(report.collisions,[],'overlapping contents');
   if(width>=2560){assert.ok(report.height<=height,'kiosk requires vertical scrolling');for(const z of report.zfs)assert.ok(z.content<=z.visible,'kiosk ZFS content requires scrolling');for(const t of report.tables)assert.ok(t.content<=t.visible,'kiosk table requires horizontal scrolling')}
  }
  await send('Browser.close');
