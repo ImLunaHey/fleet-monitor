@@ -1,7 +1,7 @@
 {
-  "version": "v0.6.0",
+  "version": "v0.7.0",
   "assets": {
-    "fleet-monitor-dashboard.html": "sha256-Jy8EdZ8xCBeUSMbDFOcyPeA0Xet9IYDFoGSjyPLPOPo=",
+    "fleet-monitor-dashboard.html": "sha256-Goo5+Rq52VEVCXG/3maWAWELrYWBYz30fIqgFHKrDoQ=",
     "fleet-monitor-x86_64-linux": "sha256-kiaRsj4n8mDrL1qF9EqsDN4HTo1lJC/nQ6fq7Bz89GU=",
     "fleet-monitor-aarch64-linux": "sha256-ZpqTmvKdmqZdldAt+zHT1ALtHVYNB4ZoBZ0n5l99jQc=",
     "fleet-monitor-x86_64-darwin": "sha256-Uf7fh8JZGmrffZz+zWGQUA5sLlU3jFGeMsPluU9F0K8=",

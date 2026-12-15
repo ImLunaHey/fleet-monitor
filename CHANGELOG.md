@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/ImLunaHey/fleet-monitor/compare/v0.6.0...v0.7.0) (2026-12-15)
+
+
+### Features
+
+* **dashboard:** show optional fan labels beside speeds ([#12](https://github.com/ImLunaHey/fleet-monitor/issues/12)) ([95c6cbe](https://github.com/ImLunaHey/fleet-monitor/commit/95c6cbea7f104a754811969b3e4eb517035a23ae))
+
 ## [0.6.0](https://github.com/ImLunaHey/fleet-monitor/compare/v0.5.0...v0.6.0) (2026-12-15)
 
 
