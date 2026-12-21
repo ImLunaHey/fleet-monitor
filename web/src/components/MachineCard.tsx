@@ -1,6 +1,6 @@
 import { ProcessPanel } from "./ProcessPanel";
 import type { Metrics, HistoryPoint, DriveSlots } from "../types";
-import { bytes, colors, finite, fmt, gib } from "../format";
+import { bytes, formatCpu, colors, finite, fmt, gib } from "../format";
 import { HistoryChart } from "./HistoryChart";
 import { GpuPanel } from "./GpuPanel";
 import { BatteryStatus } from "./BatteryStatus";
@@ -99,7 +99,7 @@ export function MachineCard({
         <span className="pill online">● Online</span>
       </div>
       <div className="tiles">
-        <MetricTile label="CPU load" value={fmt(d.cpu.usage, 1)} unit="%" />
+        <MetricTile label="CPU load" value={formatCpu(d.cpu, d.cpu.usage)} unit="%" />
         <MetricTile
           label="Memory used"
           value={fmt(gib(d.memory.used), 1)}

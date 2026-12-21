@@ -16,6 +16,8 @@ export function pruneHistories(value: unknown, now: number): Histories {
       const p: HistoryPoint = { t: point.t };
       for (const field of ["cpu", "gpu", "rx", "tx"] as const)
         p[field] = finite(point[field]) && point[field] >= 0 ? point[field] : null;
+      if (Number.isSafeInteger(point.coreCount) && point.coreCount > 0)
+        p.coreCount = point.coreCount;
       clean.set(p.t, p);
     }
     if (clean.size) result[host] = [...clean.values()].sort((a, b) => a.t - b.t);

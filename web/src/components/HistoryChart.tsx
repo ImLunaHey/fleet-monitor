@@ -47,11 +47,15 @@ export function HistoryChart({
   const max = isNetwork
     ? Math.max(1024, ...history.flatMap((p) => [p.rx, p.tx]).filter(finite))
     : 100;
+  // History stays in host percentages. Scale the axis to the host's full capacity.
+  const coreCount = kind === "cpu" ? history.at(-1)?.coreCount || 1 : 1;
   const scale = max >= 1073741824 ? 1073741824 : max >= 1048576 ? 1048576 : max >= 1024 ? 1024 : 1;
   const unit =
     scale === 1073741824 ? "GiB/s" : scale === 1048576 ? "MiB/s" : scale === 1024 ? "KiB/s" : "B/s";
   const tick = (n: number) =>
-    isNetwork ? `${fmt(n / scale, n === 0 || n / scale >= 10 ? 0 : 1)} ${unit}` : `${fmt(n)}%`;
+    isNetwork
+      ? `${fmt(n / scale, n === 0 || n / scale >= 10 ? 0 : 1)} ${unit}`
+      : `${fmt(n * coreCount)}%`;
   const lines: [Series, string][] = isNetwork
     ? [
         ["rx", colors.blue],
@@ -76,7 +80,7 @@ export function HistoryChart({
         ) : (
           <span>
             <i className={kind === "gpu" ? "purple" : ""} />
-            {kind.toUpperCase()} · 0–100%
+            {kind.toUpperCase()} · 0–{100 * coreCount}%
           </span>
         )}
       </div>

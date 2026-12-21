@@ -4,7 +4,7 @@ import { NetworkStrip } from "./components/NetworkStrip";
 import type { Fleet, FleetConfig, Histories, UnifiSnapshot } from "./types";
 import { useEffect, useState } from "react";
 import { useFleet } from "./fleet";
-import { online, bytes, fmt } from "./format";
+import { online, bytes, formatCpu } from "./format";
 import { OfflineMachineCard } from "./components/OfflineMachineCard";
 import { MachineCard } from "./components/MachineCard";
 export function Dashboard({
@@ -120,7 +120,7 @@ export function Dashboard({
             return (
               <span key={name} className={`compact-status ${isOnline ? "online" : ""}`}>
                 {d
-                  ? `● ${name} online · CPU ${fmt(d.cpu.usage, 1)}% · RAM ${bytes(d.memory.used)} / ${bytes(d.memory.total)} · Disk ${bytes(d.disk.used)} / ${bytes(d.disk.total)}`
+                  ? `● ${name} online · CPU ${formatCpu(d.cpu, d.cpu.usage)}% · RAM ${bytes(d.memory.used)} / ${bytes(d.memory.total)} · Disk ${bytes(d.disk.used)} / ${bytes(d.disk.total)}`
                   : `${name} · offline`}
               </span>
             );

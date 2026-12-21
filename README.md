@@ -379,9 +379,10 @@ side by side. There are no tabs or controls to operate on a passive kiosk. PIDs
 identify separate processes with the same name; child processes are not grouped.
 Memory is resident set size (RSS), not virtual address space or macOS physical
 footprint. Shared pages can appear in multiple processes, so these numbers must
-not be summed to explain total RAM. CPU is measured between samples and normalized
-to the machine's logical CPU count (100% = all CPUs busy), rather than a lifetime
-average. A new process needs two samples before its CPU rate is known. Process
+not be summed to explain total RAM. CPU is measured between samples. The dashboard shows 100% per
+fully busy logical core for host and process usage. On an eight-core host,
+70% of total capacity displays as 560%. The API and readings from agents
+without a core count retain whole-host percentages. A new process needs two samples before its CPU rate is known. Process
 collection runs independently every five seconds with a three-second deadline;
 a failed or >15-second-old sample is shown as unavailable, not zero. Restricted
 process visibility is marked when detectable; exited processes are ignored.

@@ -1,21 +1,29 @@
-import { bytes, fmt, fresh } from "../format";
+import { bytes, formatCpu, fresh } from "../format";
 import type { Metrics, ProcessReading } from "../types";
 
 function ProcessList({
   rows,
   kind,
   empty,
+  cpu,
 }: {
   rows: ProcessReading[];
   kind: "memory" | "cpu";
   empty: string;
+  cpu: Metrics["cpu"];
 }) {
   return (
     <section
       className={`process-list process-${kind}`}
       aria-label={kind === "memory" ? "Top memory processes" : "Top CPU processes"}
     >
-      <h3>{kind === "memory" ? "Top memory · RSS" : "Top CPU · host %"}</h3>
+      <h3>
+        {kind === "memory"
+          ? "Top memory · RSS"
+          : cpu.cores?.length
+            ? "Top CPU · 100% per core"
+            : "Top CPU · host %"}
+      </h3>
       {rows.length ? (
         <ol>
           {rows.slice(0, 3).map((row) => (
@@ -24,7 +32,7 @@ function ProcessList({
                 <span className="process-name">{row.name}</span>
                 <small>#{row.pid}</small>
               </span>
-              <strong>{kind === "memory" ? bytes(row.rss) : `${fmt(row.cpu, 1)}%`}</strong>
+              <strong>{kind === "memory" ? bytes(row.rss) : `${formatCpu(cpu, row.cpu)}%`}</strong>
             </li>
           ))}
         </ol>
@@ -45,10 +53,16 @@ export function ProcessPanel({ metrics, now }: { metrics: Metrics; now: number }
   return (
     <section className="processes-panel" aria-label="Top processes">
       <div className="process-columns">
-        <ProcessList rows={p.memory} kind="memory" empty="No readable memory usage" />
+        <ProcessList
+          cpu={metrics.cpu}
+          rows={p.memory}
+          kind="memory"
+          empty="No readable memory usage"
+        />
         <ProcessList
           rows={p.cpu}
           kind="cpu"
+          cpu={metrics.cpu}
           empty={p.cpu_ready ? "No CPU activity" : "Measuring CPU…"}
         />
       </div>
