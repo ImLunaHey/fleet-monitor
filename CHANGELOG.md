@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/ImLunaHey/fleet-monitor/compare/v0.7.0...v0.7.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **dashboard:** show CPU usage as 100% per logical core ([#14](https://github.com/ImLunaHey/fleet-monitor/issues/14)) ([90c4dca](https://github.com/ImLunaHey/fleet-monitor/commit/90c4dca75ae9877558b2a626fff932c9a0b46acb))
+
 ## [0.7.0](https://github.com/ImLunaHey/fleet-monitor/compare/v0.6.0...v0.7.0) (2026-12-15)
 
 
