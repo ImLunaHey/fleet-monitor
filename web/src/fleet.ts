@@ -22,6 +22,7 @@ export function appendHistory(histories: Histories, fleet: Fleet) {
       {
         t: d.timestamp,
         cpu: d.cpu?.usage,
+        coreCount: d.cpu?.cores?.length,
         gpu: d.gpu?.usage ?? null,
         rx: d.network?.download,
         tx: d.network?.upload,

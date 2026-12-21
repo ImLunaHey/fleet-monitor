@@ -105,7 +105,7 @@ export interface Metrics {
   timestamp: number;
   cpu_name: string;
   uptime: number;
-  cpu: { usage?: Reading; temperature?: Reading };
+  cpu: { cores?: number[]; usage?: Reading; temperature?: Reading };
   memory: { used: number; total: number; available?: Reading; swap_used?: Reading };
   disk: {
     used: number;
@@ -145,6 +145,7 @@ export interface FleetConfig {
 export interface HistoryPoint {
   t: number;
   cpu?: Reading;
+  coreCount?: number;
   gpu?: Reading;
   rx?: Reading;
   tx?: Reading;

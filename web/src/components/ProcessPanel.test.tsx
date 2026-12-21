@@ -1,3 +1,5 @@
+import { appendHistory } from "../fleet";
+import { pruneHistories } from "../history";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ProcessPanel } from "./ProcessPanel";
@@ -35,6 +37,22 @@ describe("ProcessPanel", () => {
     expect(screen.getByText("12.0 GiB")).toBeInTheDocument();
     expect(screen.getByText("0 B")).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+  it("scales host and process usage by the logical core count", () => {
+    const d = sample();
+    d.cpu = { usage: 70, cores: [100, 100, 80, 0] };
+    const history = appendHistory({}, { tower: { online: true, metrics: d } });
+    render(
+      <MachineCard
+        name="tower"
+        metrics={d}
+        now={now}
+        history={pruneHistories(history, now).tower}
+      />,
+    );
+    expect(screen.getByText("280.0")).toBeInTheDocument();
+    expect(screen.getByText("100.0%")).toBeInTheDocument();
+    expect(screen.getByText("CPU · 0–400%")).toBeInTheDocument();
   });
   it.each([
     undefined,

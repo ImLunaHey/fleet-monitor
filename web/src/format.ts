@@ -1,6 +1,10 @@
 import type { Host, Metrics } from "./types";
 export const finite = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
 export const fmt = (n: unknown, digits = 0) => (finite(n) ? n.toFixed(digits) : "—");
+// Both host and process usage arrive as a share of host capacity.
+export function formatCpu(cpu: Metrics["cpu"], usage: unknown) {
+  return fmt(finite(usage) ? usage * (cpu.cores?.length || 1) : null, 1);
+}
 export const gib = (n: number) => n / 1073741824;
 export function bytes(n: unknown) {
   if (!finite(n)) return "—";
